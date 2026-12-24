@@ -1,8 +1,8 @@
 
 name: ff2025_aronlive_v2
-description: FF2025 ARONLIVE
+description: FF2025 ARONLIVE 3D
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flame: ^1.21.0
 
 dev_dependencies:
   flutter_test:

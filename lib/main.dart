@@ -1,7 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:flame/game.dart';
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flutter/services.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
   runApp(const FF2025());
 }
 
@@ -12,92 +21,88 @@ class FF2025 extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      home: const Lobby(),
+      home: const GameScreen(),
     );
   }
 }
 
-class Lobby extends StatelessWidget {
-  const Lobby({super.key});
+class GameScreen extends StatelessWidget {
+  const GameScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Color(0xFF101020),
-              Color(0xFF8B321C),
-              Color(0xFF080808),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 35),
-              const Text(
-                'FF2025',
-                style: TextStyle(
-                  fontSize: 45,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.orange,
-                ),
-              ),
-              const Text(
-                'ARONLIVE',
-                style: TextStyle(
-                  fontSize: 22,
-                  letterSpacing: 7,
-                ),
-              ),
-              const Spacer(),
-              const Icon(
-                Icons.person,
-                size: 160,
-                color: Colors.white,
-              ),
-              const Text(
-                'LOBBY PRINCIPAL',
-                style: TextStyle(fontSize: 22),
-              ),
-              const Spacer(),
-              for (final item in [
-                'JUGAR',
-                'PERSONAJES',
-                'COLECCIÓN DE SKINS',
-                'MASCOTAS',
-                'ARMAS',
-                'AJUSTES',
-              ])
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 30,
-                    vertical: 5,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 45,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepOrange,
-                      ),
-                      onPressed: () {},
-                      child: Text(item),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 20),
-              const Text('FF2025 ARONLIVE - V2'),
-              const SizedBox(height: 15),
-            ],
-          ),
-        ),
+      body: GameWidget(game: AronGame()),
+    );
+  }
+}
+
+class AronGame extends FlameGame {
+  late Player player;
+
+  @override
+  Color backgroundColor() => const Color(0xFF527D43);
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+
+    add(
+      RectangleComponent(
+        position: Vector2(0, size.y * 0.65),
+        size: Vector2(size.x, size.y * 0.35),
+        paint: Paint()..color = const Color(0xFFB99A67),
       ),
     );
+
+    player = Player(
+      position: Vector2(size.x / 2, size.y / 2),
+    );
+
+    add(player);
+  }
+}
+
+class Player extends PositionComponent
+    with DragCallbacks {
+  Player({required super.position})
+      : super(size: Vector2(45, 65), anchor: Anchor.center);
+
+  Vector2 movement = Vector2.zero();
+
+  @override
+  void render(Canvas canvas) {
+    final body = Paint()..color = Colors.blue;
+    final head = Paint()..color = Colors.orange;
+
+    canvas.drawCircle(
+      const Offset(22, 12),
+      11,
+      head,
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(8, 25, 29, 36),
+        const Radius.circular(8),
+      ),
+      body,
+    );
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    position += movement * 180 * dt;
+  }
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    movement = event.localDelta.normalized();
+  }
+
+  @override
+  void onDragEnd(DragEndEvent event) {
+    movement = Vector2.zero();
   }
 }
